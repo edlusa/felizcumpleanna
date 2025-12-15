@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pastel Feliz Cumpleaños</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- COLORES Y VARIABLES --- */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            --card-bg: #ffffff;
+            --primary-pink: #ff9a9e;
+            --secondary-pink: #fecfef;
+            --icing: #fff0f5; 
+            --plate: #dfe6e9;
+            --flame-core: #fff;
+            --flame-outer: #ff9f43;
+            --candle-wax: #74b9ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-gradient);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- TARJETA PRINCIPAL --- */
+        .card {
+            width: 90%;
+            max-width: 420px; 
+            height: 600px;
+            background: var(--card-bg);
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+        }
+        
+        /* Clase para oscurecer la tarjeta al soplar */
+        .card.blown-dark {
+            background: #f0f0f0; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        /* --- ESCENA 1: EL PASTEL GIGANTE --- */
+        #scene-cake {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            position: absolute;
+            z-index: 2;
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: #e84393;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            margin-top: -20px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .instruction {
+            color: #b2bec3;
+            font-size: 0.9rem;
+            margin-top: 40px;
+            animation: pulse 2s infinite;
+        }
+
+        /* CONSTRUCCIÓN DEL PASTEL */
+        .cake-container {
+            position: relative;
+            width: 300px; 
+            height: 260px;
+            margin-top: 30px;
+            cursor: pointer;
+            transform: scale(1); 
+            transition: transform 0.2s;
+        }
+        
+        .cake-container:active {
+            transform: scale(0.98);
+        }
+
+        .plate {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 20px;
+            background: var(--plate);
+            border-radius: 50%;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .layer-bottom {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            height: 100px;
+            background: var(--primary-pink);
+            border-radius: 10px 10px 0 0;
+            background-image: 
+                radial-gradient(var(--icing) 15%, transparent 16%),
+                radial-gradient(#ffeaa7 15%, transparent 16%),
+                radial-gradient(#55efc4 15%, transparent 16%);
+            background-size: 30px 30px;
+            background-position: 0 0, 10px 15px, 20px 5px;
+            box-shadow: inset -15px 0 20px rgba(0,0,0,0.05);
+        }
+
+        .layer-top {
+            position: absolute;
+            bottom: 110px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 90px;
+            background: var(--secondary-pink);
+            border-radius: 10px 10px 0 0;
+            box-shadow: inset -15px 0 20px rgba(0,0,0,0.05);
+            z-index: 2;
+        }
+
+        .icing {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: var(--icing);
+            border-radius: 10px 10px 20px 20px;
+        }
+        
+        .drips {
+            position: absolute;
+            top: 30px;
+            width: 100%;
+            height: 20px;
+        }
+        .drip {
+            position: absolute;
+            background: var(--icing);
+            width: 20px;
+            height: 30px;
+            border-radius: 0 0 20px 20px;
+        }
+        .layer-bottom .drip:nth-child(1) { left: 20px; height: 35px; }
+        .layer-bottom .drip:nth-child(2) { left: 80px; height: 25px; }
+        .layer-bottom .drip:nth-child(3) { left: 140px; height: 40px; }
+        .layer-bottom .drip:nth-child(4) { right: 50px; height: 30px; }
+        
+        .layer-top .drip:nth-child(1) { left: 30px; height: 25px; }
+        .layer-top .drip:nth-child(2) { left: 90px; height: 35px; }
+        .layer-top .drip:nth-child(3) { right: 30px; height: 20px; }
+
+        /* VELAS GRANDES */
+        .candles {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .candle {
+            width: 14px;
+            height: 50px;
+            background: repeating-linear-gradient(-45deg, #fff, #fff 5px, var(--candle-wax) 5px, var(--candle-wax) 10px);
+            border-radius: 3px;
+            position: relative;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .flame {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 22px;
+            background: var(--flame-outer);
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 15px var(--flame-outer), 0 0 30px #ffeb3b; 
+            animation: flicker 0.6s infinite alternate;
+            transform-origin: center bottom;
+            transition: all 0.4s ease-out; 
+        }
+        
+        .flame::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 8px;
+            background: var(--flame-core);
+            border-radius: 50%;
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1) rotate(-2deg); opacity: 1; }
+            100% { transform: translateX(-50%) scale(1.1) rotate(2deg); opacity: 0.9; }
+        }
+        
+        /* ESTILO PARA CUANDO LA LLAMA SE APAGA */
+        .flame.off {
+            opacity: 0 !important;
+            transform: scale(0.1) translate(-50%, 0) !important; 
+            box-shadow: none !important;
+            transition: all 0.4s ease-out 0.1s; 
+        }
+        
+        /* HUMO */
+        .flame::before {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(189, 195, 199, 0.5); 
+            border-radius: 50%;
+            top: -10px;
+            left: 3px;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+        
+        .flame.off::before {
+            opacity: 1;
+            transform: translateY(-20px) scale(0.5);
+            animation: smokeRise 1s forwards ease-out 0.3s;
+        }
+
+        @keyframes smokeRise {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-30px); filter: blur(2px); }
+        }
+
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* --- ESCENA 2: MENSAJE --- */
+        #scene-message {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.8);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1;
+            padding: 30px;
+            text-align: center;
+        }
+
+        #scene-message.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            z-index: 5;
+        }
+
+        .photo-container {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            padding: 8px;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-bottom: 25px;
+            border: 4px solid var(--secondary-pink);
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .message h2 {
+            font-size: 2rem;
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+
+        .message p {
+            color: #636e72;
+            line-height: 1.6;
+        }
+
+        /* Confeti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            z-index: 9999;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(700deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        
+        <div id="scene-cake">
+            <h1>¡Feliz Cumpleaños!</h1>
+            
+            <div class="cake-container" id="cake">
+                <div class="plate"></div>
+                
+                <div class="layer-bottom">
+                    <div class="icing"></div>
+                    <div class="drips">
+                        <div class="drip"></div>
+                        <div class="drip"></div>
+                        <div class="drip"></div>
+                        <div class="drip"></div>
+                    </div>
+                </div>
+
+                <div class="layer-top">
+                    <div class="icing"></div>
+                    <div class="drips">
+                        <div class="drip"></div>
+                        <div class="drip"></div>
+                        <div class="drip"></div>
+                    </div>
+                    
+                    <div class="candles">
+                        <div class="candle"><div class="flame"></div></div>
+                        <div class="candle"><div class="flame"></div></div>
+                        <div class="candle"><div class="flame"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="instruction">Pide un deseo y toca el pastel</p>
+        </div>
+
+        <div id="scene-message">
+            <div class="photo-container">
+                <img src="./anna.jpg" alt="Foto Cumpleaños">
+            </div>
+            <div class="message">
+                <h2>¡Feliz Cumpleaños!</h2>
+                <p>Espero que tengas un día increíble lleno de sorpresas. ¡Eres genial!</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const card = document.querySelector('.card');
+            const cake = document.getElementById('cake');
+            const sceneCake = document.getElementById('scene-cake');
+            const sceneMessage = document.getElementById('scene-message');
+            const flames = document.querySelectorAll('.flame');
+            const instruction = document.querySelector('.instruction');
+            
+            let blown = false;
+
+            cake.addEventListener('click', () => {
+                if(blown) return;
+                blown = true;
+
+                // 1. Iniciar efecto de soplido (Oscurecimiento)
+                card.classList.add('blown-dark');
+                instruction.style.opacity = 0;
+
+                // 2. Apagar velas en secuencia
+                flames.forEach((flame, idx) => {
+                    setTimeout(() => {
+                        flame.classList.add('off');
+                    }, idx * 250);
+                });
+
+                // 3. Establecer el tiempo de pausa
+                const totalApagadoTime = (flames.length - 1) * 250; 
+                const pauseDuration = 2500; 
+                const startTransitionTime = totalApagadoTime + pauseDuration; 
+
+                // 4. Revertir el oscurecimiento brevemente (Efecto flash)
+                setTimeout(() => {
+                    card.classList.remove('blown-dark');
+                }, 400); 
+
+
+                // 5. Iniciar la transición de escena después de la pausa
+                setTimeout(() => {
+                    sceneCake.style.opacity = '0';
+                    sceneCake.style.transform = 'translateY(30px)';
+
+                    // Esperar a que termine la transición CSS (0.8s)
+                    setTimeout(() => {
+                        sceneCake.style.display = 'none';
+                        sceneMessage.classList.add('visible');
+                        launchConfetti();
+                    }, 800); 
+                }, startTransitionTime);
+            });
+
+            // Función de Confeti Profesional
+            function launchConfetti() {
+                const colors = ['#e84393', '#fd79a8', '#0984e3', '#00cec9', '#ffeaa7'];
+                
+                for(let i = 0; i < 150; i++) {
+                    const el = document.createElement('div');
+                    el.classList.add('confetti');
+                    el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    el.style.opacity = Math.random();
+                    document.body.appendChild(el);
+                    
+                    setTimeout(() => el.remove(), 4000);
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
